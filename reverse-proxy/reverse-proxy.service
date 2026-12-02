@@ -1,0 +1,22 @@
+[Unit]
+Description=Reverse SSH tunnel
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+EnvironmentFile=%E/reverse-proxy/config
+ExecStart=/usr/bin/ssh -nNT -S none \
+    -o BatchMode=yes \
+    -o StrictHostKeyChecking=yes \
+    -o "UserKnownHostsFile=\"%h/.ssh/known_hosts\" \"%E/reverse-proxy/known_hosts\"" \
+    -o ForkAfterAuthentication=no \
+    -o ExitOnForwardFailure=yes \
+    -o ConnectTimeout=10 \
+    -o ServerAliveInterval=10 \
+    -o ServerAliveCountMax=3 \
+    -R ${REVERSE_FORWARD} -- ${SSH_DESTINATION}
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
